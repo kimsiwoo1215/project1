@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>거인의 벽돌 습격</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="startScreen" class="screen active">
+    <div class="start-box">
+      <h1>거인의 벽돌 습격</h1>
+      <p>성벽 안의 평화, 벽 뒤의 진실, 그리고 거인과의 전투</p>
+
+      <div class="start-option-row">
+        <p class="section-title">시작 단계</p>
+        <select id="startStageSelect">
+          <option value="1" selected>1단계: 성벽 안쪽</option>
+          <option value="2">2단계: 벽 뒤의 진실</option>
+          <option value="3">3단계: 거인 전투</option>
+        </select>
+      </div>
+
+      <button id="startBtn">게임 시작</button>
+      <button id="helpBtn">게임 설명</button>
+    </div>
+  </div>
+
+  <div id="helpScreen" class="screen">
+    <div class="menu-box">
+      <h2>게임 설명</h2>
+
+      <p>마우스를 움직이면 패들이 따라오고, 클릭하면 공이 발사됩니다.</p>
+      <p>1단계: 성벽 안쪽에서 벽돌을 깨는 단계입니다.</p>
+      <p>2단계: 벽돌을 깨면 그 위치 뒤에 숨어 있던 거인 이미지가 보입니다.</p>
+      <p>3단계: 벽돌 없이 거인과 직접 전투합니다.</p>
+
+      <h3>캐릭터 능력</h3>
+      <p><b>에렌</b>: 거인화 분노 — 8초 동안 거인에게 주는 피해가 2배가 됩니다.</p>
+      <p><b>미카사</b>: 초고속 베기 — 공 주변의 벽돌을 즉시 파괴합니다. 3단계에서는 거인에게 3 피해를 줍니다.</p>
+      <p><b>아르민</b>: 전략 지휘 — 거인의 증기 공격 타이밍을 늦춥니다.</p>
+
+      <h3>무기 능력</h3>
+      <p><b>검</b>: 균형형 무기입니다. 속도, 공격력, 패들 길이가 안정적입니다.</p>
+      <p><b>대포</b>: 공 속도는 느리지만 거인에게 주는 피해가 2배입니다.</p>
+      <p><b>입체기동</b>: 공 속도가 빠르고 패들이 길어지지만, 제어가 어렵습니다.</p>
+
+      <h3>아이템 블록 효과</h3>
+      <p><b>보급품</b>: 생명 +1</p>
+      <p><b>강화 장비</b>: 패들 10초 확대</p>
+      <p><b>냉각탄</b>: 공 속도 8초 감소</p>
+      <p><b>작전 성공</b>: 추가 점수 +500</p>
+      <p><b>응급 정비</b>: 능력 쿨타임 초기화</p>
+      <p><b>방패</b>: 공을 한 번 놓쳐도 생명 감소 방지</p>
+
+      <button class="backBtn">뒤로가기</button>
+    </div>
+  </div>
+
+  <div id="gameScreen" class="screen">
+    <div id="gameContainer">
+      <canvas id="gameCanvas" width="1100" height="650"></canvas>
+
+      <div id="sidePanel">
+        <h2>STATUS</h2>
+
+        <div class="status-grid">
+          <div>
+            <p>STAGE</p>
+            <div id="stageText">01</div>
+          </div>
+          <div>
+            <p>SCORE</p>
+            <div id="scoreText">000000</div>
+          </div>
+        </div>
+
+        <p>LIFE</p>
+        <div id="lifeText">❤ ❤ ❤</div>
+
+        <p>CHARACTER</p>
+        <div id="characterImageBox">
+          <img id="characterImg" src="assets/eren.png" alt="character" />
+        </div>
+        <div id="characterText">에렌</div>
+
+        <div class="character-choice-row">
+          <img class="characterChoice selected" data-character="eren" src="assets/eren.png" alt="eren" />
+          <img class="characterChoice" data-character="mikasa" src="assets/mikasa.png" alt="mikasa" />
+          <img class="characterChoice" data-character="armin" src="assets/armin.png" alt="armin" />
+        </div>
+
+        <p>ABILITY</p>
+        <div id="abilityNameText">거인화 분노</div>
+        <div id="abilityDescText">거인 피해 2배</div>
+        <div id="abilityCoolText">사용 가능</div>
+
+        <p>WEAPON</p>
+        <div id="weaponImageBox">
+          <img id="weaponImg" src="assets/weapon_blade.png" alt="weapon" />
+        </div>
+        <div id="weaponText">검</div>
+
+        <div class="weapon-choice-row">
+          <img class="weaponChoice selected" data-weapon="blade" src="assets/weapon_blade.png" alt="blade" />
+          <img class="weaponChoice" data-weapon="cannon" src="assets/weapon_cannon.png" alt="cannon" />
+          <img class="weaponChoice" data-weapon="odm" src="assets/weapon_odm.png" alt="odm" />
+        </div>
+
+        <p>TITAN HP</p>
+        <div id="titanHpText">---</div>
+
+        <p>NOW</p>
+        <div id="situationText">성벽 안은 조용하다.</div>
+
+        <p>ALERT</p>
+        <div id="alertBox">
+          <div class="alert-line alert-empty">아직 발생한 효과가 없습니다.</div>
+        </div>
+
+        <div class="button-row">
+          <button id="abilityBtn">능력</button>
+          <button id="nextCharacterBtn">교대</button>
+        </div>
+
+        <button id="backToMainBtn">메인</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="endScreen" class="screen">
+    <div class="menu-box">
+      <h2 id="endTitle">게임 종료</h2>
+      <p id="endMessage"></p>
+      <button id="restartBtn">다시 시작</button>
+      <button id="mainBtn">메인으로</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
